@@ -8,9 +8,9 @@ const inputCls = 'w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200
 const labelCls = 'block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5';
 
 export default function AddProduct() {
-  const [formData,    setFormData]    = useState({ name: '', price: '', stock: '', category: '', description: '' });
+  const [formData, setFormData] = useState({ name: '', price: '', stock: '', category: '', description: '' });
   const [generatedId, setGeneratedId] = useState('');
-  const [loading,     setLoading]     = useState(false);
+  const [loading, setLoading] = useState(false);
 
   const set = (key, val) => setFormData(p => ({ ...p, [key]: val }));
 
@@ -18,11 +18,21 @@ export default function AddProduct() {
     e.preventDefault();
     setLoading(true);
     try {
-      const id = await addProduct(formData);
-      setGeneratedId(id);
+      // Map 'stock' form field to 'quantity' database field
+      const productData = {
+        name: formData.name,
+        price: parseFloat(formData.price),
+        quantity: parseInt(formData.stock, 10),
+        category: formData.category || 'General',
+        description: formData.description || ''
+      };
+      const product = await addProduct(productData);
+      // Use SKU for QR code (consistent with QRCodeModal)
+      setGeneratedId(product.sku);
       toast.success('Product added successfully!');
       setFormData({ name: '', price: '', stock: '', category: '', description: '' });
-    } catch {
+    } catch (err) {
+      console.error('Error adding product:', err);
       toast.error('Error adding product');
     } finally {
       setLoading(false);
@@ -30,11 +40,11 @@ export default function AddProduct() {
   };
 
   const downloadQR = () => {
-    const svg    = document.getElementById('ProductQR');
-    const data   = new XMLSerializer().serializeToString(svg);
+    const svg = document.getElementById('ProductQR');
+    const data = new XMLSerializer().serializeToString(svg);
     const canvas = document.createElement('canvas');
-    const ctx    = canvas.getContext('2d');
-    const img    = new Image();
+    const ctx = canvas.getContext('2d');
+    const img = new Image();
     img.onload = () => {
       canvas.width = img.width;
       canvas.height = img.height;
@@ -137,11 +147,10 @@ export default function AddProduct() {
               <button
                 type="submit"
                 disabled={loading}
-                className={`w-full flex items-center justify-center gap-2 py-3 text-white text-sm font-bold rounded-xl transition-all active:scale-95 shadow-lg shadow-blue-200 ${
-                  loading
-                    ? 'bg-blue-400 cursor-not-allowed'
-                    : 'bg-gradient-to-r from-blue-600 to-violet-600 hover:from-blue-700 hover:to-violet-700'
-                }`}
+                className={`w-full flex items-center justify-center gap-2 py-3 text-white text-sm font-bold rounded-xl transition-all active:scale-95 shadow-lg shadow-blue-200 ${loading
+                  ? 'bg-blue-400 cursor-not-allowed'
+                  : 'bg-gradient-to-r from-blue-600 to-violet-600 hover:from-blue-700 hover:to-violet-700'
+                  }`}
               >
                 {loading ? (
                   <>

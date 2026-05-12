@@ -128,20 +128,20 @@ export default function SellerDashboard() {
             {/* Left: scanner + recent */}
             <div className="xl:col-span-2 space-y-4 order-2 xl:order-1">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div id="scanner-sec">
-                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide mb-2">Scanner</p>
+                <div id="scanner-sec" className="space-y-2">
+                  <p className="text-sm font-medium text-slate-700 uppercase tracking-wide">Scanner</p>
                   <ProductScanner onAddToCart={handleAdd} active={showScanner} setActive={setShowScanner} />
                 </div>
-                <div>
-                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide mb-2">Recent Activity</p>
+                <div className="mt-4">
+                  <p className="text-sm font-medium text-slate-700 uppercase tracking-wide mb-1">Recent Activity</p>
                   <RecentBills sellerId={user?.uid} />
                 </div>
               </div>
             </div>
 
             {/* Right: cart */}
-            <div id="cart-sec" className="order-1 xl:order-2">
-              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide mb-2">Billing Cart</p>
+            <div id="cart-sec" className="order-1 xl:order-2 mt-6 xl:mt-0">
+              <p className="text-sm font-medium text-slate-700 uppercase tracking-wide mb-1">Billing Cart</p>
               <CartPreview cart={cart} onUpdateQuantity={handleQty} onRemoveItem={handleRemove} onCheckout={handleCheckout} isProcessing={creating} />
             </div>
           </div>
